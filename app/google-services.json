@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "175573054535",
+    "project_id": "luqma-app-1e3fa",
+    "storage_bucket": "luqma-app-1e3fa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175573054535:android:7c3e4ec75110321bef2d62",
+        "android_client_info": {
+          "package_name": "com.example.luqma_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAytA3Jke0GPDg_oTYUM_seIxamRwSTFmw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
