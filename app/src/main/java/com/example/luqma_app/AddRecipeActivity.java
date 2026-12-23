@@ -20,11 +20,20 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
+import com.cloudinary.android.MediaManager;
+import com.cloudinary.android.callback.ErrorInfo;
+import com.cloudinary.android.callback.UploadCallback;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
@@ -48,6 +57,18 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private Uri imageUri;
     private String recipeId;
+
+    private String existingImageUrl;
+
+
+
+    private FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+    private FirebaseAuth mAuth = FirebaseAuth.getInstance();
+
+
+
+
 
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -95,6 +116,8 @@ public class AddRecipeActivity extends AppCompatActivity {
 
             Recipe oldRecipe = (Recipe) getIntent().getSerializableExtra(EXTRA_RECIPE);
             if (oldRecipe != null) {
+                existingImageUrl = oldRecipe.getImageUrl();
+
                 fillForm(oldRecipe.getTitle(), oldRecipe.getCategory(), oldRecipe.getPrepTime(),
                         oldRecipe.isBudget(), oldRecipe.getDescription(), oldRecipe.getIngredients(),
                         oldRecipe.getSteps(), oldRecipe.getVideoUrl());
@@ -104,6 +127,7 @@ public class AddRecipeActivity extends AppCompatActivity {
                         .centerCrop()
                         .into(recipeImageView);
             }
+
         }
         saveButtonText = submitRecipeBt.getText().toString();
 
@@ -204,7 +228,101 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private void saveRecipe(String title, String category, int prepTime, boolean budget,
                             String description, String ingredients, String steps, String video) {
-        Toast.makeText(this, "Recipe is ready to save", Toast.LENGTH_SHORT).show();    }
+
+        showSaving();
+
+        if (imageUri != null) {
+            MediaManager.get().upload(imageUri)
+                    .unsigned("tqao9ftt")
+                    .callback(new UploadCallback() {
+                        @Override
+                        public void onSuccess(String requestId, Map resultData) {
+                            String uploadedImageUrl = (String) resultData.get("secure_url");
+                            executeFirestoreSave(title, category, prepTime, budget, description, ingredients, steps, video, uploadedImageUrl);
+                        }
+
+                        @Override
+                        public void onError(String requestId, ErrorInfo error) {
+                            hideSaving();
+                            Toast.makeText(AddRecipeActivity.this, "Photo could not be uploaded, try again", Toast.LENGTH_LONG).show();
+                        }
+
+                        @Override public void onStart(String requestId) {}
+                        @Override public void onProgress(String requestId, long bytes, long totalBytes) {}
+                        @Override public void onReschedule(String requestId, ErrorInfo error) {}
+                    }).dispatch();
+
+        } else if (recipeId != null && existingImageUrl != null) {
+            executeFirestoreSave(title, category, prepTime, budget, description, ingredients, steps, video, existingImageUrl);
+        } else {
+            executeFirestoreSave(title, category, prepTime, budget, description, ingredients, steps, video, "");
+        }
+    }
+
+    private void executeFirestoreSave(String title, String category, int prepTime, boolean budget,
+                                      String description, String ingredients, String steps, String video,
+                                      String imageUrl) {
+        String currentUserId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : "";
+        long currentTime = System.currentTimeMillis();
+
+        if (recipeId == null) {
+            DocumentReference newDocRef = db.collection("recipes").document();
+            String newId = newDocRef.getId();
+
+            Recipe newRecipe = new Recipe(
+                    newId,
+                    currentUserId,
+                    title,
+                    category,
+                    prepTime,
+                    budget,
+                    description,
+                    ingredients,
+                    steps,
+                    video,
+                    imageUrl,
+                    currentTime,
+                    currentTime
+            );
+
+            newDocRef.set(newRecipe)
+                    .addOnSuccessListener(aVoid -> {
+                        hideSaving();
+                        Toast.makeText(AddRecipeActivity.this, "Recipe saved successfully", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        hideSaving();
+                        Toast.makeText(AddRecipeActivity.this, "Failed to save recipe: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+
+        } else {
+            DocumentReference docRef = db.collection("recipes").document(recipeId);
+
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("title", title);
+            updates.put("category", category);
+            updates.put("prepTime", prepTime);
+            updates.put("budget", budget);
+            updates.put("description", description);
+            updates.put("ingredients", ingredients);
+            updates.put("steps", steps);
+            updates.put("videoUrl", video);
+            updates.put("imageUrl", imageUrl);
+            updates.put("updatedAt", currentTime); // Update modification timestamp only
+
+            docRef.update(updates)
+                    .addOnSuccessListener(aVoid -> {
+                        hideSaving();
+                        Toast.makeText(AddRecipeActivity.this, "Recipe updated successfully", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        hideSaving();
+                        Toast.makeText(AddRecipeActivity.this, "Failed to update recipe: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        }
+    }
 
     public void showSaving() {
         submitRecipeBt.setText("");

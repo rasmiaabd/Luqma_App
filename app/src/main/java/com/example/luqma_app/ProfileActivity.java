@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +27,15 @@ public class ProfileActivity extends AppCompatActivity {
     private RecipeAdapter adapter;
     private TextView emptyTv, myRecipesTitleTv;
     private FirebaseUser user;
+
+
+    private FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+    private FirebaseAuth mAuth = FirebaseAuth.getInstance();
+
+
+
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,10 +82,28 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void loadMyRecipes() {
-        myRecipes.clear();
-        myRecipes.addAll(sampleRecipes());
-        showRecipes();
+        if (mAuth.getCurrentUser() == null) return;
+
+        String currentUserId = mAuth.getCurrentUser().getUid();
+
+        db.collection("recipes")
+                .whereEqualTo("userId", currentUserId)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    List<Recipe> myRecipesList = new ArrayList<>();
+                    for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                        Recipe recipe = doc.toObject(Recipe.class);
+                        if (recipe != null) {
+                            myRecipesList.add(recipe);
+                        }
+                    }
+                    adapter.setRecipes(myRecipesList);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(ProfileActivity.this, "Failed to load my recipes: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
+
 
     private void showRecipes() {
         adapter.notifyDataSetChanged();
