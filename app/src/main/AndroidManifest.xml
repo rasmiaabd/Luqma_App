@@ -14,6 +14,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Luqma_App">
         <activity
+            android:name=".RecipeDetailsActivity"
+            android:exported="false" />
+        <activity
             android:name=".AddRecipeActivity"
             android:exported="false" />
         <activity

@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -26,7 +27,9 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
+    // When we open this screen to edit, we send the recipe id and the recipe with these keys
     public static final String EXTRA_RECIPE_ID = "recipe_id";
+    public static final String EXTRA_RECIPE = "recipe";
 
     private static final String[] CATEGORIES = {"Choose category", "Sweet", "Savory"};
     private static final int HINT_GRAY = Color.parseColor("#757575");
@@ -43,7 +46,6 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private Uri imageUri;
     private String recipeId;
-
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
@@ -86,6 +88,18 @@ public class AddRecipeActivity extends AppCompatActivity {
         if (recipeId != null) {
             screenTitleTv.setText("Edit Recipe");
             submitRecipeBt.setText("Save Changes");
+
+            Recipe oldRecipe = (Recipe) getIntent().getSerializableExtra(EXTRA_RECIPE);
+            if (oldRecipe != null) {
+                fillForm(oldRecipe.getTitle(), oldRecipe.getCategory(), oldRecipe.getPrepTime(),
+                        oldRecipe.isBudget(), oldRecipe.getDescription(), oldRecipe.getIngredients(),
+                        oldRecipe.getSteps(), oldRecipe.getVideoUrl());
+                Glide.with(this)
+                        .load(oldRecipe.getImageUrl())
+                        .placeholder(R.drawable.camera_icon)
+                        .centerCrop()
+                        .into(recipeImageView);
+            }
         }
 
         clearErrorOnTyping(recipeTitleEt, titleInputLayout);
@@ -131,7 +145,10 @@ public class AddRecipeActivity extends AppCompatActivity {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position > 0) categoryErrorTv.setVisibility(View.GONE);
             }
-            @Override public void onNothingSelected(AdapterView<?> parent) {}
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
         });
     }
 
@@ -199,11 +216,18 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private void clearErrorOnTyping(TextInputEditText field, TextInputLayout layout) {
         field.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 layout.setError(null);
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 }
