@@ -9,12 +9,14 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -25,6 +27,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
     public static final String EXTRA_RECIPE = "recipe";
 
     private Recipe recipe;
+    private MaterialButton deleteBt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +52,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         TextView stepsTv = findViewById(R.id.stepsTv);
         LinearLayout ownerActionsLayout = findViewById(R.id.ownerActionsLayout);
         MaterialButton editBt = findViewById(R.id.editBt);
-        MaterialButton deleteBt = findViewById(R.id.deleteBt);
+        deleteBt = findViewById(R.id.deleteBt);
         MaterialButton youtubeBt = findViewById(R.id.youtubeBt);
 
         Glide.with(this)
@@ -98,10 +101,43 @@ public class RecipeDetailsActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        deleteBt.setOnClickListener(v ->
-                Toast.makeText(this, "Delete clicked", Toast.LENGTH_SHORT).show());
+        deleteBt.setOnClickListener(v -> showDeleteConfirmationDialog());
 
         backIv.setOnClickListener(v -> finish());
+    }
+
+    private void showDeleteConfirmationDialog() {
+        String recipeId = recipe.getId();
+        if (recipeId == null || recipeId.trim().isEmpty()) {
+            Toast.makeText(this, "Cannot delete recipe: missing ID", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Recipe")
+                .setMessage("Are you sure you want to delete this recipe?")
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("Delete", (dialog, which) -> deleteRecipeFromFirestore(recipeId))
+                .show();
+    }
+
+    private void deleteRecipeFromFirestore(String recipeId) {
+        deleteBt.setEnabled(false);
+
+        FirebaseFirestore.getInstance()
+                .collection("recipes")
+                .document(recipeId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    deleteBt.setEnabled(true);
+                    String errorMsg = e.getMessage() != null ? e.getMessage() : "Failed to delete recipe";
+                    Toast.makeText(this, errorMsg, Toast.LENGTH_LONG).show();
+                });
     }
 
     private String makeList(String text, boolean numbered) {
