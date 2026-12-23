@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,7 +28,6 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public class AddRecipeActivity extends AppCompatActivity {
 
-    // When we open this screen to edit, we send the recipe id and the recipe with these keys
     public static final String EXTRA_RECIPE_ID = "recipe_id";
     public static final String EXTRA_RECIPE = "recipe";
 
@@ -43,9 +43,12 @@ public class AddRecipeActivity extends AppCompatActivity {
     private ShapeableImageView recipeImageView;
     private TextView imageErrorTv, categoryErrorTv;
     private MaterialButton submitRecipeBt;
+    private ProgressBar savingPb;
+    private String saveButtonText;
 
     private Uri imageUri;
     private String recipeId;
+
     private final ActivityResultLauncher<String> pickImage =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
@@ -78,6 +81,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         imageErrorTv = findViewById(R.id.imageErrorTv);
         categoryErrorTv = findViewById(R.id.categoryErrorTv);
         submitRecipeBt = findViewById(R.id.submitRecipeBt);
+        savingPb = findViewById(R.id.savingPb);
         TextView screenTitleTv = findViewById(R.id.screenTitleTv);
         ImageView backIv = findViewById(R.id.backIv);
         MaterialButton selectImageBt = findViewById(R.id.selectImageBt);
@@ -101,6 +105,7 @@ public class AddRecipeActivity extends AppCompatActivity {
                         .into(recipeImageView);
             }
         }
+        saveButtonText = submitRecipeBt.getText().toString();
 
         clearErrorOnTyping(recipeTitleEt, titleInputLayout);
         clearErrorOnTyping(recipePrepTimeEt, prepTimeInputLayout);
@@ -199,7 +204,18 @@ public class AddRecipeActivity extends AppCompatActivity {
 
     private void saveRecipe(String title, String category, int prepTime, boolean budget,
                             String description, String ingredients, String steps, String video) {
-        Toast.makeText(this, "Recipe is ready to save", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Recipe is ready to save", Toast.LENGTH_SHORT).show();    }
+
+    public void showSaving() {
+        submitRecipeBt.setText("");
+        submitRecipeBt.setClickable(false);
+        savingPb.setVisibility(View.VISIBLE);
+    }
+
+    public void hideSaving() {
+        savingPb.setVisibility(View.GONE);
+        submitRecipeBt.setText(saveButtonText);
+        submitRecipeBt.setClickable(true);
     }
 
     public void fillForm(String title, String category, int prepTime, boolean budget,
