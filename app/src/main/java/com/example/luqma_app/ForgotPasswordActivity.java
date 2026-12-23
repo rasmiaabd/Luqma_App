@@ -36,11 +36,18 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         ImageView backIv = findViewById(R.id.backIv);
 
         emailEt.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 emailInputLayout.setError(null);
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
 
         sendBt.setOnClickListener(v -> sendResetLink());

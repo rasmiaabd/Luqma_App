@@ -299,5 +299,17 @@
             app:layout_constraintStart_toStartOf="@id/videoInputLayout"
             app:layout_constraintTop_toBottomOf="@id/videoInputLayout" />
 
+        <ProgressBar
+            android:id="@+id/savingPb"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:elevation="10dp"
+            android:indeterminateTint="@color/white"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/submitRecipeBt"
+            app:layout_constraintEnd_toEndOf="@id/submitRecipeBt"
+            app:layout_constraintStart_toStartOf="@id/submitRecipeBt"
+            app:layout_constraintTop_toTopOf="@id/submitRecipeBt" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
