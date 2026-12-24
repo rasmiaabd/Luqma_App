@@ -89,7 +89,8 @@ public class SignUpActivity extends AppCompatActivity {
                                     "Account created. Check your email to verify it",
                                     Toast.LENGTH_LONG).show();
 
-                            Intent intent = new Intent(this, ProfileActivity.class);
+                            Intent intent = new Intent(this, HomeActivity.class);
+
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(intent);
                         });

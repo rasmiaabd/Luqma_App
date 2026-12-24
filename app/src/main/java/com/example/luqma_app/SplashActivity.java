@@ -19,7 +19,8 @@ public class SplashActivity extends AppCompatActivity {
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-            Class<?> next = (user != null) ? ProfileActivity.class : LoginActivity.class;
+            Class<?> next = (user != null) ? HomeActivity.class : LoginActivity.class;
+
             startActivity(new Intent(SplashActivity.this, next));
             finish();
         }, 2000);
