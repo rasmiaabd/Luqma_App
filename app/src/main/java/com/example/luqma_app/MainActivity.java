@@ -20,9 +20,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
 
-        Map<String, String> config = new HashMap<>();
-        config.put("cloud_name", "tqao9ftt");
-        MediaManager.init(this, config);
+
 
     }
 }
