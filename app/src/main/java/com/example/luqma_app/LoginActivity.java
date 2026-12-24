@@ -71,7 +71,8 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnCompleteListener(task -> {
                     loginBt.setEnabled(true);
                     if (task.isSuccessful()) {
-                        Intent intent = new Intent(this, ProfileActivity.class);
+                        Intent intent = new Intent(this, HomeActivity.class);
+
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
                     } else if (task.getException() instanceof FirebaseNetworkException) {

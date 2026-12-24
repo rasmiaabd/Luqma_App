@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -41,6 +43,12 @@ public class HomeActivity extends AppCompatActivity {
         recipesRv = findViewById(R.id.recipesRv);
         statusTv = findViewById(R.id.statusTv);
         FloatingActionButton addRecipeFab = findViewById(R.id.addRecipeFab);
+
+        TextView greetingTv = findViewById(R.id.greetingTv);
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null && user.getDisplayName() != null && !user.getDisplayName().isEmpty()) {
+            greetingTv.setText("Hi, " + user.getDisplayName());
+        }
 
         categoryTabLayout.addTab(categoryTabLayout.newTab().setText("Sweet"));
         categoryTabLayout.addTab(categoryTabLayout.newTab().setText("Savory"));
