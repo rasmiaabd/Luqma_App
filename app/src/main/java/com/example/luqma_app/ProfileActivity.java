@@ -97,7 +97,9 @@ public class ProfileActivity extends AppCompatActivity {
                             myRecipesList.add(recipe);
                         }
                     }
-                    adapter.setRecipes(myRecipesList);
+                    myRecipes.clear();
+                    myRecipes.addAll(myRecipesList);
+                    showRecipes();
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(ProfileActivity.this, "Failed to load my recipes: " + e.getMessage(), Toast.LENGTH_SHORT).show();
