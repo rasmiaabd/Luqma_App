@@ -26,6 +26,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -152,6 +153,7 @@ public class HomeActivity extends AppCompatActivity {
                             allRecipes.add(recipe);
                         }
                     }
+                    Collections.sort(allRecipes, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
                     applyFilter();
                 })
                 .addOnFailureListener(e -> {
