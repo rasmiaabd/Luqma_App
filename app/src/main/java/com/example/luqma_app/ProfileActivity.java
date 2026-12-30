@@ -19,6 +19,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -97,6 +98,7 @@ public class ProfileActivity extends AppCompatActivity {
                             myRecipesList.add(recipe);
                         }
                     }
+                    Collections.sort(myRecipesList, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
                     myRecipes.clear();
                     myRecipes.addAll(myRecipesList);
                     showRecipes();
