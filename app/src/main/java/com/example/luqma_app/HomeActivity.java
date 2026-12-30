@@ -6,6 +6,8 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -14,8 +16,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -23,15 +27,24 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HomeActivity extends AppCompatActivity {
+
+    private static final int QUICK_MAX_MINUTES = 30;
 
     private final List<Recipe> allRecipes = new ArrayList<>();
     private RecipeAdapter adapter;
     private TabLayout categoryTabLayout;
     private RecyclerView recipesRv;
     private TextView statusTv;
+    private TextInputEditText searchEt;
+    private Chip quickChip;
+    private Chip budgetChip;
+    private TextView clearFiltersTv;
+
     private String selectedCategory = "sweet";
+    private String searchQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +56,10 @@ public class HomeActivity extends AppCompatActivity {
         recipesRv = findViewById(R.id.recipesRv);
         statusTv = findViewById(R.id.statusTv);
         FloatingActionButton addRecipeFab = findViewById(R.id.addRecipeFab);
+        searchEt = findViewById(R.id.searchEt);
+        quickChip = findViewById(R.id.quickChip);
+        budgetChip = findViewById(R.id.budgetChip);
+        clearFiltersTv = findViewById(R.id.clearFiltersTv);
 
         TextView greetingTv = findViewById(R.id.greetingTv);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -74,6 +91,30 @@ public class HomeActivity extends AppCompatActivity {
 
             @Override
             public void onTabReselected(TabLayout.Tab tab) { }
+        });
+
+        searchEt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s.toString().trim().toLowerCase(Locale.ROOT);
+                applyFilter();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+
+        quickChip.setOnCheckedChangeListener((chip, isChecked) -> applyFilter());
+        budgetChip.setOnCheckedChangeListener((chip, isChecked) -> applyFilter());
+
+        clearFiltersTv.setOnClickListener(v -> {
+            searchEt.setText("");
+            quickChip.setChecked(false);
+            budgetChip.setChecked(false);
+            applyFilter();
         });
 
         addRecipeFab.setOnClickListener(v ->
@@ -123,12 +164,27 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void applyFilter() {
+        boolean quickOn = quickChip.isChecked();
+        boolean budgetOn = budgetChip.isChecked();
+        boolean anyFilter = !searchQuery.isEmpty() || quickOn || budgetOn;
+
+        clearFiltersTv.setVisibility(anyFilter ? View.VISIBLE : View.GONE);
+
         List<Recipe> filtered = new ArrayList<>();
         for (Recipe recipe : allRecipes) {
             String cat = recipe.getCategory();
-            if (cat != null && selectedCategory.equalsIgnoreCase(cat.trim())) {
-                filtered.add(recipe);
+            if (cat == null || !selectedCategory.equalsIgnoreCase(cat.trim())) continue;
+
+            if (!searchQuery.isEmpty()) {
+                String title = recipe.getTitle() == null ? "" : recipe.getTitle().toLowerCase(Locale.ROOT);
+                if (!title.contains(searchQuery)) continue;
             }
+
+            if (quickOn && recipe.getPrepTime() > QUICK_MAX_MINUTES) continue;
+
+            if (budgetOn && !recipe.isBudget()) continue;
+
+            filtered.add(recipe);
         }
 
         adapter.setRecipes(filtered);
@@ -136,7 +192,9 @@ public class HomeActivity extends AppCompatActivity {
         if (filtered.isEmpty()) {
             recipesRv.setVisibility(View.GONE);
             statusTv.setVisibility(View.VISIBLE);
-            statusTv.setText("No " + selectedCategory + " recipes found");
+            statusTv.setText(anyFilter
+                    ? "No recipes found, try another word"
+                    : "No " + selectedCategory + " recipes found");
         } else {
             statusTv.setVisibility(View.GONE);
             recipesRv.setVisibility(View.VISIBLE);
@@ -156,4 +214,3 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 }
-
