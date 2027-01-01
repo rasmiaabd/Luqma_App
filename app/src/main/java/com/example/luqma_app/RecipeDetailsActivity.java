@@ -41,6 +41,11 @@ public class RecipeDetailsActivity extends AppCompatActivity {
             return;
         }
 
+
+
+        FavoritesHelper favoritesHelper = new FavoritesHelper();
+        favoritesHelper.addFavorite("test_recipe_123");
+
         ImageView recipeIv = findViewById(R.id.recipeIv);
         ImageView backIv = findViewById(R.id.backIv);
         TextView titleTv = findViewById(R.id.titleTv);
