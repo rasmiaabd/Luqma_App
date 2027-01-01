@@ -5,18 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
+    android:clipToPadding="false"
     android:fillViewport="true"
+    android:fitsSystemWindows="true"
     tools:context=".RecipeDetailsActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="28dp">
+        android:paddingBottom="32dp">
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="260dp">
+            android:layout_height="290dp">
 
             <ImageView
                 android:id="@+id/recipeIv"
@@ -25,14 +27,39 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/camera_icon" />
 
+
+
             <ImageView
                 android:id="@+id/backIv"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_margin="16dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="40dp"
                 android:background="@drawable/bg_circle"
-                android:padding="9dp"
+                android:clickable="true"
+                android:contentDescription="Back"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:padding="10dp"
                 android:src="@drawable/ic_back"
+                app:tint="@color/orange_primary" />
+
+            <ImageButton
+                android:id="@+id/favoriteIb"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="40dp"
+                android:background="@drawable/bg_circle"
+                android:clickable="true"
+                android:contentDescription="Toggle favorite"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_favorite_border"
                 app:tint="@color/orange_primary" />
         </FrameLayout>
 
@@ -41,7 +68,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="16dp">
+            android:paddingTop="18dp">
 
             <TextView
                 android:id="@+id/titleTv"
@@ -50,12 +77,12 @@
                 android:fontFamily="@font/poppins_semibold"
                 android:text="Recipe name"
                 android:textColor="@color/black"
-                android:textSize="22sp" />
+                android:textSize="23sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -63,6 +90,7 @@
                     android:id="@+id/infoTv"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:maxLines="1"
                     android:text="20 min • Sweet"
                     android:textColor="@color/textColorSecondary"
                     android:textSize="14sp" />
@@ -73,6 +101,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:background="@drawable/bg_badge"
+                    android:maxLines="1"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="3dp"
                     android:text="Budget"
@@ -84,7 +113,7 @@
                 android:id="@+id/dateTv"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:text="Last edited: 23 Dec 2026"
                 android:textColor="@color/textColorSecondary"
                 android:textSize="12sp" />
@@ -93,8 +122,8 @@
                 android:id="@+id/descriptionTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:lineSpacingExtra="3dp"
+                android:layout_marginTop="14dp"
+                android:lineSpacingExtra="4dp"
                 android:text="Description"
                 android:textColor="@color/black"
                 android:textSize="14sp" />
@@ -103,7 +132,7 @@
                 android:id="@+id/ownerActionsLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
@@ -139,7 +168,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="24dp"
                 android:fontFamily="@font/poppins_semibold"
                 android:text="Ingredients"
                 android:textColor="@color/orange_dark"
@@ -149,7 +178,7 @@
                 android:id="@+id/ingredientsTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:lineSpacingExtra="6dp"
                 android:text="• Ingredient"
                 android:textColor="@color/black"
@@ -158,7 +187,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="24dp"
                 android:fontFamily="@font/poppins_semibold"
                 android:text="Steps"
                 android:textColor="@color/orange_dark"
@@ -168,7 +197,7 @@
                 android:id="@+id/stepsTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:lineSpacingExtra="8dp"
                 android:text="1. Step"
                 android:textColor="@color/black"
@@ -178,7 +207,7 @@
                 android:id="@+id/youtubeBt"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="26dp"
                 android:backgroundTint="@color/orange_primary"
                 android:fontFamily="@font/poppins_semibold"
                 android:text="Watch on YouTube"

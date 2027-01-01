@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -28,6 +29,9 @@ public class RecipeDetailsActivity extends AppCompatActivity {
 
     private Recipe recipe;
     private MaterialButton deleteBt;
+    private ImageButton favoriteIb;
+    private FavoritesHelper favoritesHelper;
+    private boolean isFavorite = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,13 +45,11 @@ public class RecipeDetailsActivity extends AppCompatActivity {
             return;
         }
 
-
-
-        FavoritesHelper favoritesHelper = new FavoritesHelper();
-        favoritesHelper.addFavorite("test_recipe_123");
+        favoritesHelper = new FavoritesHelper();
 
         ImageView recipeIv = findViewById(R.id.recipeIv);
         ImageView backIv = findViewById(R.id.backIv);
+        favoriteIb = findViewById(R.id.favoriteIb);
         TextView titleTv = findViewById(R.id.titleTv);
         TextView infoTv = findViewById(R.id.infoTv);
         TextView budgetTv = findViewById(R.id.budgetTv);
@@ -99,6 +101,8 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         boolean isOwner = user != null && user.getUid().equals(recipe.getUserId());
         ownerActionsLayout.setVisibility(isOwner ? View.VISIBLE : View.GONE);
 
+        setupFavoriteButton();
+
         editBt.setOnClickListener(v -> {
             Intent intent = new Intent(this, AddRecipeActivity.class);
             intent.putExtra(AddRecipeActivity.EXTRA_RECIPE_ID, recipe.getId());
@@ -109,6 +113,45 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         deleteBt.setOnClickListener(v -> showDeleteConfirmationDialog());
 
         backIv.setOnClickListener(v -> finish());
+    }
+
+    private void setupFavoriteButton() {
+        String recipeId = recipe.getId();
+        updateFavoriteIcon();
+
+        if (recipeId == null || recipeId.trim().isEmpty()) {
+            favoriteIb.setEnabled(false);
+            return;
+        }
+
+        favoritesHelper.isFavorite(recipeId, isFav -> {
+            isFavorite = isFav;
+            updateFavoriteIcon();
+        });
+
+        favoriteIb.setOnClickListener(v -> {
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+            if (currentUser == null) {
+                Toast.makeText(this, "Please sign in to save favorites", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (isFavorite) {
+                favoritesHelper.removeFavorite(recipeId);
+                isFavorite = false;
+                updateFavoriteIcon();
+                Toast.makeText(this, "Removed from favorites", Toast.LENGTH_SHORT).show();
+            } else {
+                favoritesHelper.addFavorite(recipeId);
+                isFavorite = true;
+                updateFavoriteIcon();
+                Toast.makeText(this, "Added to favorites", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void updateFavoriteIcon() {
+        favoriteIb.setImageResource(isFavorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
     }
 
     private void showDeleteConfirmationDialog() {
@@ -158,3 +201,4 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         return result.toString();
     }
 }
+
