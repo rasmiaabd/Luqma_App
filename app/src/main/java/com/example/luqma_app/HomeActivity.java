@@ -10,11 +10,13 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -43,6 +45,8 @@ public class HomeActivity extends AppCompatActivity {
     private Chip quickChip;
     private Chip budgetChip;
     private TextView clearFiltersTv;
+    private ProgressBar loadingPb;
+    private SwipeRefreshLayout swipeRefresh;
 
     private String selectedCategory = "sweet";
     private String searchQuery = "";
@@ -61,6 +65,8 @@ public class HomeActivity extends AppCompatActivity {
         quickChip = findViewById(R.id.quickChip);
         budgetChip = findViewById(R.id.budgetChip);
         clearFiltersTv = findViewById(R.id.clearFiltersTv);
+        loadingPb = findViewById(R.id.loadingPb);
+        swipeRefresh = findViewById(R.id.swipeRefresh);
 
         TextView greetingTv = findViewById(R.id.greetingTv);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -118,6 +124,11 @@ public class HomeActivity extends AppCompatActivity {
             applyFilter();
         });
 
+        // Pull down to refresh the recipes
+        swipeRefresh.setColorSchemeResources(R.color.orange_primary);
+        swipeRefresh.setOnChildScrollUpCallback((parent, child) -> recipesRv.canScrollVertically(-1));
+        swipeRefresh.setOnRefreshListener(this::loadRecipes);
+
         addRecipeFab.setOnClickListener(v ->
                 startActivity(new Intent(HomeActivity.this, AddRecipeActivity.class)));
 
@@ -133,16 +144,26 @@ public class HomeActivity extends AppCompatActivity {
 
     private void loadRecipes() {
         if (!isNetworkAvailable()) {
+            swipeRefresh.setRefreshing(false);
+            loadingPb.setVisibility(View.GONE);
             recipesRv.setVisibility(View.GONE);
             statusTv.setVisibility(View.VISIBLE);
             statusTv.setText("No connection, check your internet");
             return;
         }
 
+        // Show the loading circle only when the list is empty
+        if (allRecipes.isEmpty() && !swipeRefresh.isRefreshing()) {
+            statusTv.setVisibility(View.GONE);
+            loadingPb.setVisibility(View.VISIBLE);
+        }
+
         FirebaseFirestore.getInstance()
                 .collection("recipes")
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    loadingPb.setVisibility(View.GONE);
+                    swipeRefresh.setRefreshing(false);
                     allRecipes.clear();
                     for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
                         Recipe recipe = doc.toObject(Recipe.class);
@@ -157,6 +178,8 @@ public class HomeActivity extends AppCompatActivity {
                     applyFilter();
                 })
                 .addOnFailureListener(e -> {
+                    loadingPb.setVisibility(View.GONE);
+                    swipeRefresh.setRefreshing(false);
                     recipesRv.setVisibility(View.GONE);
                     statusTv.setVisibility(View.VISIBLE);
                     statusTv.setText(isNetworkAvailable()

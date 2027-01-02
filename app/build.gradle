@@ -48,8 +48,10 @@ dependencies {
 
     implementation("com.google.firebase:firebase-firestore")
 
-    
+
     implementation 'com.cloudinary:cloudinary-android:2.3.1'
+
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
 
 }
