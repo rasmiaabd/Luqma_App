@@ -29,14 +29,8 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView emptyTv, myRecipesTitleTv;
     private FirebaseUser user;
 
-
-    private FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-    private FirebaseAuth mAuth = FirebaseAuth.getInstance();
-
-
-
-
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+    private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +48,7 @@ public class ProfileActivity extends AppCompatActivity {
         ImageView backIv = findViewById(R.id.backIv);
         ImageView logoutIv = findViewById(R.id.logoutIv);
         MaterialButton addRecipeBt = findViewById(R.id.addRecipeBt);
+        MaterialButton myFavoritesBt = findViewById(R.id.myFavoritesBt);
         RecyclerView myRecipesRv = findViewById(R.id.myRecipesRv);
         emptyTv = findViewById(R.id.emptyTv);
         myRecipesTitleTv = findViewById(R.id.myRecipesTitleTv);
@@ -73,6 +68,8 @@ public class ProfileActivity extends AppCompatActivity {
         backIv.setOnClickListener(v -> finish());
         addRecipeBt.setOnClickListener(v ->
                 startActivity(new Intent(this, AddRecipeActivity.class)));
+        myFavoritesBt.setOnClickListener(v ->
+                startActivity(new Intent(this, FavoritesActivity.class)));
         logoutIv.setOnClickListener(v -> confirmLogout());
     }
 
@@ -103,11 +100,9 @@ public class ProfileActivity extends AppCompatActivity {
                     myRecipes.addAll(myRecipesList);
                     showRecipes();
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(ProfileActivity.this, "Failed to load my recipes: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
+                .addOnFailureListener(e ->
+                        Toast.makeText(ProfileActivity.this, "Failed to load my recipes: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
-
 
     private void showRecipes() {
         adapter.notifyDataSetChanged();
@@ -125,23 +120,6 @@ public class ProfileActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
-    }
-
-    // Sample data for testing until saving to Firestore is ready
-    private List<Recipe> sampleRecipes() {
-        List<Recipe> list = new ArrayList<>();
-        long now = System.currentTimeMillis();
-        list.add(new Recipe("1", user.getUid(), "French Toast with Berries", "sweet", 20, true,
-                "Soft French toast with fresh berries and honey.",
-                "4 slices of bread\n2 eggs\n1/2 cup milk\n1 tbsp butter\n1 cup berries\n2 tbsp honey",
-                "Whisk the eggs and milk.\nDip the bread in the mixture.\nCook in butter until golden.\nTop with berries and honey.",
-                "", "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=800", now, now));
-        list.add(new Recipe("2", user.getUid(), "Chicken Salad", "savory", 15, false,
-                "Fresh salad with grilled chicken.",
-                "1 chicken breast\n2 cups lettuce\n1 tomato\n1 cucumber\n2 tbsp olive oil",
-                "Grill the chicken and slice it.\nChop the vegetables.\nMix everything with olive oil.",
-                "", "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800", now, now));
-        return list;
     }
 
     private void goToLogin() {

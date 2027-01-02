@@ -5,11 +5,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:paddingHorizontal="20dp"
+    android:paddingStart="20dp"
     android:paddingTop="16dp"
+    android:paddingEnd="20dp"
     tools:context=".ProfileActivity">
 
+    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,6 +31,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="@font/poppins_semibold"
             android:gravity="center"
             android:text="Profile"
             android:textColor="@color/orange_primary"
@@ -38,6 +42,7 @@
             android:layout_height="40dp" />
     </LinearLayout>
 
+    <!-- User Info -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -47,10 +52,10 @@
 
         <ImageView
             android:id="@+id/avatarIv"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
             android:background="@drawable/bg_circle"
-            android:padding="14dp"
+            android:padding="12dp"
             android:src="@drawable/ic_person"
             app:tint="@color/orange_primary" />
 
@@ -68,7 +73,7 @@
                 android:fontFamily="@font/poppins_semibold"
                 android:text="User Name"
                 android:textColor="@color/black"
-                android:textSize="18sp" />
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/emailTv"
@@ -91,13 +96,42 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginVertical="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
         android:background="#EEEEEE" />
 
-    <!-- My Recipes header -->
+    <!-- My Favorites Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/myFavoritesBt"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginBottom="16dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="My Favorites"
+        android:textAllCaps="false"
+        android:textColor="@color/orange_primary"
+        app:backgroundTint="@color/white"
+        app:cornerRadius="23dp"
+        app:icon="@drawable/ic_favorite_border"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp"
+        app:iconTint="@color/orange_primary"
+        app:strokeColor="@color/orange_primary"
+        app:strokeWidth="1.5dp" />
+
+    <!-- My Recipes Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -114,15 +148,19 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/addRecipeBt"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="38dp"
             android:backgroundTint="@color/orange_primary"
             android:fontFamily="@font/poppins_semibold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:text="+ Add"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            app:cornerRadius="20dp" />
+            app:cornerRadius="19dp" />
     </LinearLayout>
 
     <TextView
