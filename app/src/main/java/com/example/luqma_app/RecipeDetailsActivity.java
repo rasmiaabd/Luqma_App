@@ -32,6 +32,12 @@ public class RecipeDetailsActivity extends AppCompatActivity {
     private ImageButton favoriteIb;
     private FavoritesHelper favoritesHelper;
     private boolean isFavorite = false;
+    private boolean firstLoad = true;
+
+    private ImageView recipeIv;
+    private TextView titleTv, infoTv, budgetTv, dateTv, descriptionTv, ingredientsTv, stepsTv;
+    private LinearLayout ownerActionsLayout;
+    private MaterialButton youtubeBt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,21 +53,72 @@ public class RecipeDetailsActivity extends AppCompatActivity {
 
         favoritesHelper = new FavoritesHelper();
 
-        ImageView recipeIv = findViewById(R.id.recipeIv);
+        recipeIv = findViewById(R.id.recipeIv);
         ImageView backIv = findViewById(R.id.backIv);
         favoriteIb = findViewById(R.id.favoriteIb);
-        TextView titleTv = findViewById(R.id.titleTv);
-        TextView infoTv = findViewById(R.id.infoTv);
-        TextView budgetTv = findViewById(R.id.budgetTv);
-        TextView dateTv = findViewById(R.id.dateTv);
-        TextView descriptionTv = findViewById(R.id.descriptionTv);
-        TextView ingredientsTv = findViewById(R.id.ingredientsTv);
-        TextView stepsTv = findViewById(R.id.stepsTv);
-        LinearLayout ownerActionsLayout = findViewById(R.id.ownerActionsLayout);
+        titleTv = findViewById(R.id.titleTv);
+        infoTv = findViewById(R.id.infoTv);
+        budgetTv = findViewById(R.id.budgetTv);
+        dateTv = findViewById(R.id.dateTv);
+        descriptionTv = findViewById(R.id.descriptionTv);
+        ingredientsTv = findViewById(R.id.ingredientsTv);
+        stepsTv = findViewById(R.id.stepsTv);
+        ownerActionsLayout = findViewById(R.id.ownerActionsLayout);
         MaterialButton editBt = findViewById(R.id.editBt);
         deleteBt = findViewById(R.id.deleteBt);
-        MaterialButton youtubeBt = findViewById(R.id.youtubeBt);
+        youtubeBt = findViewById(R.id.youtubeBt);
 
+        showRecipe();
+
+        setupFavoriteButton();
+
+        editBt.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AddRecipeActivity.class);
+            intent.putExtra(AddRecipeActivity.EXTRA_RECIPE_ID, recipe.getId());
+            intent.putExtra(AddRecipeActivity.EXTRA_RECIPE, recipe);
+            startActivity(intent);
+        });
+
+        deleteBt.setOnClickListener(v -> showDeleteConfirmationDialog());
+
+        backIv.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (firstLoad) {
+            firstLoad = false;
+            return;
+        }
+        reloadRecipe();
+    }
+
+    private void reloadRecipe() {
+        String recipeId = recipe.getId();
+        if (recipeId == null || recipeId.trim().isEmpty()) return;
+
+        FirebaseFirestore.getInstance()
+                .collection("recipes")
+                .document(recipeId)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (!doc.exists()) {
+                        finish();
+                        return;
+                    }
+                    Recipe updated = doc.toObject(Recipe.class);
+                    if (updated != null) {
+                        if (updated.getId() == null || updated.getId().isEmpty()) {
+                            updated.setId(doc.getId());
+                        }
+                        recipe = updated;
+                        showRecipe();
+                    }
+                });
+    }
+
+    private void showRecipe() {
         Glide.with(this)
                 .load(recipe.getImageUrl())
                 .placeholder(R.drawable.camera_icon)
@@ -80,10 +137,12 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         } else {
             dateTv.setText("Added: " + format.format(new Date(recipe.getCreatedAt())));
         }
+
         String description = recipe.getDescription();
         if (description == null || description.isEmpty()) {
             descriptionTv.setVisibility(View.GONE);
         } else {
+            descriptionTv.setVisibility(View.VISIBLE);
             descriptionTv.setText(description);
         }
 
@@ -95,24 +154,13 @@ public class RecipeDetailsActivity extends AppCompatActivity {
             youtubeBt.setVisibility(View.VISIBLE);
             youtubeBt.setOnClickListener(v ->
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(video))));
+        } else {
+            youtubeBt.setVisibility(View.GONE);
         }
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         boolean isOwner = user != null && user.getUid().equals(recipe.getUserId());
         ownerActionsLayout.setVisibility(isOwner ? View.VISIBLE : View.GONE);
-
-        setupFavoriteButton();
-
-        editBt.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AddRecipeActivity.class);
-            intent.putExtra(AddRecipeActivity.EXTRA_RECIPE_ID, recipe.getId());
-            intent.putExtra(AddRecipeActivity.EXTRA_RECIPE, recipe);
-            startActivity(intent);
-        });
-
-        deleteBt.setOnClickListener(v -> showDeleteConfirmationDialog());
-
-        backIv.setOnClickListener(v -> finish());
     }
 
     private void setupFavoriteButton() {
@@ -201,4 +249,3 @@ public class RecipeDetailsActivity extends AppCompatActivity {
         return result.toString();
     }
 }
-
