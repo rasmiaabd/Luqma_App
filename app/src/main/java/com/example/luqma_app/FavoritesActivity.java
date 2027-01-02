@@ -4,11 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +21,8 @@ public class FavoritesActivity extends AppCompatActivity {
     private final List<Recipe> favoriteRecipes = new ArrayList<>();
     private RecipeAdapter adapter;
     private RecyclerView favoritesRv;
-    private TextView emptyFavoritesTv;
+    private LinearLayout emptyLayout;
+    private ProgressBar loadingPb;
     private FavoritesHelper favoritesHelper;
 
     @Override
@@ -28,9 +32,19 @@ public class FavoritesActivity extends AppCompatActivity {
 
         ImageView backIv = findViewById(R.id.backIv);
         favoritesRv = findViewById(R.id.favoritesRv);
-        emptyFavoritesTv = findViewById(R.id.emptyFavoritesTv);
+        emptyLayout = findViewById(R.id.emptyLayout);
+        loadingPb = findViewById(R.id.loadingPb);
+        MaterialButton exploreBt = findViewById(R.id.exploreBt);
 
         backIv.setOnClickListener(v -> finish());
+
+        // Go back to the Home screen to find recipes
+        exploreBt.setOnClickListener(v -> {
+            Intent intent = new Intent(FavoritesActivity.this, HomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
 
         favoritesHelper = new FavoritesHelper();
 
@@ -51,7 +65,15 @@ public class FavoritesActivity extends AppCompatActivity {
     }
 
     private void loadFavorites() {
+        // Show the loading circle only when the list is empty
+        if (favoriteRecipes.isEmpty()) {
+            emptyLayout.setVisibility(View.GONE);
+            loadingPb.setVisibility(View.VISIBLE);
+        }
+
         favoritesHelper.getFavoriteRecipes(recipes -> {
+            loadingPb.setVisibility(View.GONE);
+
             favoriteRecipes.clear();
             if (recipes != null) {
                 favoriteRecipes.addAll(recipes);
@@ -59,7 +81,7 @@ public class FavoritesActivity extends AppCompatActivity {
             adapter.notifyDataSetChanged();
 
             boolean isEmpty = favoriteRecipes.isEmpty();
-            emptyFavoritesTv.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            emptyLayout.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
             favoritesRv.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         });
     }
